@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2E9E5B"/>
+  <!-- bocal -->
+  <rect x="166" y="104" width="180" height="46" rx="14" fill="#ffffff"/>
+  <rect x="140" y="164" width="232" height="250" rx="44" fill="#ffffff"/>
+  <!-- étiquette avec les 3 pastilles -->
+  <rect x="172" y="246" width="168" height="86" rx="18" fill="#eef7f1"/>
+  <circle cx="211" cy="289" r="22" fill="#2E9E5B"/>
+  <circle cx="256" cy="289" r="22" fill="#F29D38"/>
+  <circle cx="301" cy="289" r="22" fill="#D64545"/>
+</svg>

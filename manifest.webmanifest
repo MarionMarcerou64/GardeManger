@@ -1,0 +1,23 @@
+{
+  "name": "Mon Garde-Manger",
+  "short_name": "Garde-Manger",
+  "description": "Gérez le stock de produits de votre foyer : scan, catégories, dates de péremption.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f6f3",
+  "theme_color": "#2E9E5B",
+  "categories": ["food", "lifestyle", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Scanner un produit", "url": "./index.html#/scan", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "À consommer en priorité", "url": "./index.html#/priorite", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

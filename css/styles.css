@@ -314,6 +314,9 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .scanner { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .scanner video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .scan-frame { position: relative; width: min(80vw, 360px); height: min(45vw, 200px); border-radius: 18px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.5); border: 3px solid rgba(255,255,255,.9); overflow: hidden; }
+.scan-frame, .scan-hint { pointer-events: none; } /* le toucher passe à la vidéo (mise au point) */
+.focus-ring { position: fixed; z-index: 61; width: 70px; height: 70px; margin: -35px 0 0 -35px; border: 2px solid #ffd54a; border-radius: 12px; pointer-events: none; animation: focus .7s ease-out forwards; }
+@keyframes focus { from { transform: scale(1.4); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 .scan-laser { position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: #ff4d4d; box-shadow: 0 0 10px #ff4d4d; animation: laser 1.6s ease-in-out infinite alternate; }
 @keyframes laser { from { top: 15%; } to { top: 85%; } }
 .scan-hint { position: relative; color: #fff; font-weight: 600; margin: 18px 20px 0; text-align: center; text-shadow: 0 1px 3px #000; }

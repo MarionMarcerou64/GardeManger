@@ -6,7 +6,7 @@
    - Vérification périodique des dates (Android, appli installée)
    ===================================================================== */
 
-const VERSION = 'gm-v1';               // ⚠️ Incrémenter à chaque déploiement
+const VERSION = 'gm-v2';               // ⚠️ Incrémenter à chaque déploiement
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -38,9 +38,9 @@ self.addEventListener('fetch', (e) => {
   // Données en direct : ne jamais mettre en cache
   if (url.hostname.endsWith('supabase.co') || url.pathname.includes('/api/v')) return;
 
-  // Fichiers de l'appli : cache d'abord, mise à jour en arrière-plan
+  // Fichiers de l'appli : réseau d'abord (toujours la dernière version), cache si hors ligne
   if (url.origin === self.location.origin) {
-    e.respondWith(staleWhileRevalidate(req, SHELL_CACHE));
+    e.respondWith(networkFirst(req, SHELL_CACHE));
     return;
   }
 
@@ -50,14 +50,19 @@ self.addEventListener('fetch', (e) => {
   }
 });
 
-async function staleWhileRevalidate(req, cacheName) {
+async function networkFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
-  const cached = await cache.match(req, { ignoreSearch: true });
-  const network = fetch(req).then((res) => {
+  try {
+    // Délai court : sur un réseau très lent on se rabat sur le cache
+    const res = await Promise.race([
+      fetch(req, { cache: 'no-cache' }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
+    ]);
     if (res && res.ok) cache.put(req, res.clone());
     return res;
-  }).catch(() => null);
-  return cached || (await network) || (await cache.match('./index.html'));
+  } catch {
+    return (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./index.html'));
+  }
 }
 
 async function cacheFirst(req, cacheName) {

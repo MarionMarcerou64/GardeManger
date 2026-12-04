@@ -752,13 +752,39 @@ async function handleCode(code) {
   addForm({ ...prod, category_id: suggestedCategory(code, prod.categoryKey) }, { title: 'Nouveau produit', autoCategory: (categoryByKey(prod.categoryKey) || fallbackCategory())?.id });
 }
 
-/** Produit déjà présent : ajouter au stock existant ou créer un nouveau lot. */
+/**
+ * Retire `n` unités d'un produit, en commençant par le lot qui périme le plus tôt
+ * (ou uniquement dans `onlyLot`). Renvoie les copies d'avant pour « Annuler ».
+ */
+async function takeFromLots(lots, n, onlyLot = null) {
+  const snapshots = [];
+  let left = n;
+  for (const lot of onlyLot ? [onlyLot] : lots) {
+    if (left <= 0) break;
+    const take = Math.min(left, lot.quantity);
+    snapshots.push(await consume(lot.id, take));
+    left -= take;
+  }
+  return { snapshots, removed: n - left };
+}
+
+/** Produit déjà présent : ajouter au stock existant, créer un nouveau lot, ou le retirer. */
 function existingChoice(code, lots) {
   const ref = lots[0];
+  const total = lots.reduce((s, l) => s + l.quantity, 0);
   openSheet('Déjà en stock', `
     <div class="prod-head">${thumbHTML(ref)}<div><h3>${esc(ref.name)}</h3><p>${esc([ref.brand, ref.size].filter(Boolean).join(' · '))}</p></div></div>
-    <div class="notice">Ce produit est déjà dans le garde-manger (${plural(lots.length, 'lot', 'lots')}).</div>
-    ${stepperHTML(1, 'Quantité à ajouter')}
+    <div class="notice">Ce produit est déjà dans le garde-manger : ${total} en stock${lots.length > 1 ? ` (${lots.length} lots)` : ''}.</div>
+    ${stepperHTML(1, 'Quantité')}
+
+    <button class="btn btn-danger btn-block" data-a="remove" style="margin-bottom:6px">− Retirer du garde-manger</button>
+    <p style="margin:0 0 16px;color:var(--text-2);font-size:.85rem">${lots.length > 1 ? 'Retire en priorité le lot qui périme le plus tôt.' : `Lot du ${formatExpiry(ref)}.`}</p>
+    ${lots.length > 1 ? `
+      <span class="field-label">Ou retirer d'un lot précis :</span>
+      <div class="lot-list" style="margin-top:6px">${lots.map((l) => `
+        <button class="lot" type="button" data-remove="${l.id}">${dotHTML(statusOf(l), 22)}<span class="grow">${formatExpiry(l)} · ×${l.quantity}</span><strong style="color:var(--red)">− Retirer</strong></button>`).join('')}
+      </div>` : ''}
+
     <span class="field-label">Ajouter au stock existant :</span>
     <div class="lot-list" style="margin-top:6px">${lots.map((l) => `
       <button class="lot" type="button" data-add="${l.id}">${dotHTML(statusOf(l), 22)}<span class="grow">${formatExpiry(l)} · ×${l.quantity}</span><strong style="color:var(--accent)">+ Ajouter</strong></button>`).join('')}
@@ -767,6 +793,16 @@ function existingChoice(code, lots) {
   (body) => {
     const getQty = mountStepper(body, 1);
     body.onclick = async (e) => {
+      const rmLot = e.target.closest('[data-remove]');
+      if (rmLot || e.target.closest('[data-a="remove"]')) {
+        const { snapshots, removed } = await takeFromLots(lots, getQty(), rmLot ? itemById(rmLot.dataset.remove) : null);
+        closeSheet();
+        const left = activeItems().filter((i) => i.barcode === code).reduce((s, l) => s + l.quantity, 0);
+        toast(left ? `${ref.name} : −${removed} (reste ${left})` : `${ref.name} retiré du garde-manger`, {
+          action: 'Annuler', onAction: async () => { for (const s of snapshots) await restoreItem(s); }
+        });
+        return;
+      }
       const add = e.target.closest('[data-add]');
       if (add) {
         const lot = itemById(add.dataset.add);

@@ -6,7 +6,7 @@
    - Vérification périodique des dates (Android, appli installée)
    ===================================================================== */
 
-const VERSION = 'gm-v2';               // ⚠️ Incrémenter à chaque déploiement
+const VERSION = 'gm-v3';               // ⚠️ Incrémenter à chaque déploiement
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
